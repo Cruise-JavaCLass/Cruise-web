@@ -476,7 +476,7 @@ export async function fetchExcursions(params?: {
   status?: ExcursionStatus;
   category?: string;
   keyword?: string;
-}): Promise<ShoreExcursion[]> {
+}, options: { allowMockFallback?: boolean } = {}): Promise<ShoreExcursion[]> {
   try {
     const res = await apiClient.get<{ success: boolean; data: ShoreExcursion[] | { content: ShoreExcursion[] } }>(
       '/excursions',
@@ -484,13 +484,18 @@ export async function fetchExcursions(params?: {
     );
     if (res.data?.data) {
       const list = Array.isArray(res.data.data) ? res.data.data : res.data.data.content;
-      if (list && list.length > 0) {
-        return list.map((item) => normalizeExcursion(item as ShoreExcursion & Record<string, unknown>));
+      if (Array.isArray(list)) {
+        const normalized = list.map((item) => normalizeExcursion(item as ShoreExcursion & Record<string, unknown>));
+        if (options.allowMockFallback === false) return normalized;
+        if (normalized.length > 0) return normalized;
       }
     }
-  } catch {
+  } catch (error) {
+    if (options.allowMockFallback === false) throw error;
     // fallback to local mock
   }
+
+  if (options.allowMockFallback === false) throw new Error('Phản hồi danh sách tour không hợp lệ từ máy chủ');
 
   let filtered = [...localExcursions];
   if (params?.tourId) {
