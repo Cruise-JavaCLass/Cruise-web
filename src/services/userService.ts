@@ -135,16 +135,7 @@ type ApiEnvelope<T> = { success: boolean; message?: string; data: T };
  * Dữ liệu mẫu dùng khi Cruise-api chưa có endpoint hoặc không kết nối được
  * (cùng cách làm với INITIAL_PASSENGERS ở passengerService).
  */
-export const DEMO_STAFF_ACCOUNTS: User[] = [
-  { id: 1, username: 'admin', fullName: 'Nguyễn Quốc Bảo', email: 'bao.nguyen@cruise.vn', role: 'SYSTEM_ADMIN', active: true },
-  { id: 2, username: 'ops.manager', fullName: 'Lê Thị Minh Châu', email: 'chau.le@cruise.vn', role: 'OPERATIONS_MANAGER', active: true },
-  { id: 3, username: 'activity.lead', fullName: 'Phạm Hoàng Nam', email: 'nam.pham@cruise.vn', role: 'ACTIVITY_MANAGER', active: true },
-  { id: 4, username: 'shore.lead', fullName: 'Đặng Thu Hà', email: 'ha.dang@cruise.vn', role: 'SHORE_EXCURSION_MANAGER', active: true },
-  { id: 5, username: 'navigator', fullName: 'Vũ Đức Anh', email: 'anh.vu@cruise.vn', role: 'ITINERARY_COORDINATOR', active: true },
-  { id: 6, username: 'purser', fullName: 'Trần Mai Linh', email: 'linh.tran@cruise.vn', role: 'FINANCE_FRONT_DESK', active: true },
-  { id: 7, username: 'pos.staff01', fullName: 'Bùi Văn Khoa', email: 'khoa.bui@cruise.vn', role: 'POS_STAFF', active: true },
-  { id: 8, username: 'pos.staff02', fullName: 'Hoàng Ngọc Lan', email: 'lan.hoang@cruise.vn', role: 'POS_STAFF', active: false },
-];
+export const DEMO_STAFF_ACCOUNTS: User[] = [];
 
 let localUsers: User[] = DEMO_STAFF_ACCOUNTS.map((u) => ({ ...u }));
 let demoMode = false;
@@ -234,8 +225,17 @@ export async function getUserById(id: number): Promise<User> {
     return { ...found };
   }
 
-  const res = await apiClient.get<ApiEnvelope<User>>(`/auth/users/id/${id}`);
-  return res.data.data;
+  try {
+    const res = await apiClient.get<ApiEnvelope<User>>(`/auth/users/${id}`);
+    return res.data.data;
+  } catch (err) {
+    if (shouldFallbackToDemo(err)) {
+      const list = await getUsers();
+      const found = list.find((u) => u.id === id);
+      if (found) return found;
+    }
+    throw err;
+  }
 }
 
 export async function createUser(form: UserFormData): Promise<User> {
@@ -306,4 +306,13 @@ export async function setUserActive(id: number, active: boolean): Promise<User> 
     `/auth/users/${id}/${active ? 'activate' : 'deactivate'}`
   );
   return res.data.data;
+}
+
+export async function deleteUser(username: string): Promise<void> {
+  await ensureSourceInitialized();
+  if (demoMode) {
+    localUsers = localUsers.filter((u) => u.username !== username);
+    return;
+  }
+  await apiClient.delete(`/auth/users/${encodeURIComponent(username)}`);
 }

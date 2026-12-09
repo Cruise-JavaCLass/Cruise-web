@@ -325,6 +325,9 @@ export function ActivityDetailPage() {
             <p className="text-xs font-sans text-[#252B32]/80 leading-relaxed">
               Nhân viên sử dụng máy tính bảng POS hoặc quét mã QR/thẻ RFID để xác nhận hành khách khi tham gia.
             </p>
+            <p className="text-[11px] font-medium text-amber-700 mt-1">
+              Thẻ RFID: (Demo)
+            </p>
           </div>
 
           <div className="p-4 bg-[#F7F4ED]/60 border border-[#E5E0D7] rounded-xl">

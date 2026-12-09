@@ -218,6 +218,7 @@ export const BoardingPassPage: React.FC = () => {
             Đang tải thẻ lên tàu kỹ thuật số...
           </p>
           <span className="text-[10px] text-[#252B32]/70 mt-1">HỆ THỐNG ĐANG ĐỒNG BỘ // MÃ HÓA RFID & QR</span>
+          <span className="text-[10px] font-medium text-amber-700 mt-0.5">RFID: (Demo)</span>
         </div>
       )}
 

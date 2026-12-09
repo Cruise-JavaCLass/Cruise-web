@@ -59,6 +59,54 @@ export const TerminalEmbarkationPage: React.FC = () => {
     void loadSummary();
   }, []);
 
+  const [usbReaderReady, setUsbReaderReady] = useState(false);
+
+  useEffect(() => {
+    let ws: WebSocket | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let disposed = false;
+
+    const connect = () => {
+      if (disposed) return;
+      try {
+        ws = new WebSocket('ws://localhost:8765');
+        ws.onclose = () => {
+          setUsbReaderReady(false);
+          if (!disposed) {
+            reconnectTimer = setTimeout(connect, 3000);
+          }
+        };
+        ws.onerror = () => {
+          setUsbReaderReady(false);
+        };
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(String(event.data)) as { type?: string; uid?: string; ready?: boolean };
+            if (data.type === 'USB_STATUS') {
+              setUsbReaderReady(Boolean(data.ready));
+            } else if (data.type === 'RFID_SCAN' && data.uid) {
+              setRfidInput(data.uid);
+            }
+          } catch {
+            // Ignore malformed bridge payloads
+          }
+        };
+      } catch {
+        setUsbReaderReady(false);
+        if (!disposed) {
+          reconnectTimer = setTimeout(connect, 3000);
+        }
+      }
+    };
+
+    connect();
+    return () => {
+      disposed = true;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      ws?.close();
+    };
+  }, []);
+
   const handleLookup = async (e?: React.FormEvent, keywordOverride?: string) => {
     if (e) e.preventDefault();
     const term = (keywordOverride !== undefined ? keywordOverride : keyword).trim();
@@ -180,6 +228,9 @@ export const TerminalEmbarkationPage: React.FC = () => {
             <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#102A43] tracking-tight">
               Quầy Làm Thủ Tục Lên Tàu & Cấp Phát Thẻ RFID
             </h1>
+            <p className="text-xs font-medium text-amber-700 mt-0.5">
+              Cấp phát thẻ RFID: (Demo)
+            </p>
             <p className="text-xs text-[#687787] mt-1">
               Cổng quốc tế • Khung giờ đón khách: 08:00 - 12:00 • Kiểm soát Biên phòng & Hải quân
             </p>
@@ -418,8 +469,13 @@ export const TerminalEmbarkationPage: React.FC = () => {
                       Cấp Phát Thẻ Cruise Card / Vòng Tay RFID (NFC)
                     </h4>
                   </div>
-                  <span className="text-[10px] font-semibold text-emerald-700">Đầu Đọc USB: SẴN SÀNG</span>
+                  <span className={`text-[10px] font-semibold ${usbReaderReady ? 'text-emerald-700' : 'text-rose-600'}`}>
+                    {usbReaderReady ? 'Đầu Đọc USB: SẴN SÀNG' : 'Đầu Đọc USB: CHƯA SẴN SÀNG'}
+                  </span>
                 </div>
+                <p className="text-[11px] font-medium text-amber-700">
+                  (Demo)
+                </p>
 
                 <div className="flex gap-2">
                   <input

@@ -155,6 +155,7 @@ export const MobileBoardingPass: React.FC<MobileBoardingPassProps> = ({
             <p className="text-xs font-bold text-[#9E7A3E]">
               {profile.rfidTag ? 'Đã cấp phát' : 'Cấp tại quầy'}
             </p>
+            <p className="text-[10px] font-medium text-amber-700">(Demo)</p>
           </div>
         </div>
       </div>

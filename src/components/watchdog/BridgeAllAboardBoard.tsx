@@ -310,6 +310,7 @@ export const BridgeAllAboardBoard: React.FC<BridgeAllAboardBoardProps> = ({
                     <td className="p-3">
                       <div className="font-bold text-[#102A43]">{p.fullName}</div>
                       <span className="text-[10px] text-[#252B32]/60 font-mono">{p.rfidTag || 'No RFID'}</span>
+                      <span className="block text-[10px] font-medium text-amber-700">(Demo)</span>
                     </td>
                     <td className="p-3 text-[#252B32]/70">
                       {new Date(p.disembarkedAt).toLocaleTimeString()}

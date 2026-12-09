@@ -200,6 +200,7 @@ export const PortSearchPartyModal: React.FC<PortSearchPartyModalProps> = ({
                 <p className="text-xs text-[#252B32]/60 font-mono">
                   Cabin: <strong className="text-[#102A43]">{passenger.cabinNumber}</strong> | RFID: {passenger.rfidTag || 'None'}
                 </p>
+                <p className="text-[10px] font-medium text-amber-700 mt-0.5">RFID: (Demo)</p>
               </div>
               <span className="px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded text-xs font-mono font-semibold">
                 DISEMBARKED

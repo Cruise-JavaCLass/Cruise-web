@@ -21,7 +21,7 @@ export const RegisterPassengerModal: React.FC<RegisterPassengerModalProps> = ({
   const [email, setEmail] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [cabinNumber, setCabinNumber] = useState('');
-  const [rfidTag, setRfidTag] = useState(() => generateRandomRfidTag());
+  const [rfidTag, setRfidTag] = useState('');
   const [tourPackage, setTourPackage] = useState('Classic Cruise');
   const [bleZone, setBleZone] = useState('Zone A - Sky Lounge');
   const [registrationStatus, setRegistrationStatus] = useState<'CONFIRMED' | 'PENDING' | 'CANCELLED'>('CONFIRMED');
@@ -36,7 +36,7 @@ export const RegisterPassengerModal: React.FC<RegisterPassengerModalProps> = ({
       setEmail('');
       setPhoneNumber('');
       setCabinNumber('');
-      setRfidTag(generateRandomRfidTag());
+      setRfidTag('');
       setTourPackage('Classic Cruise');
       setBleZone('Zone A - Sky Lounge');
       setRegistrationStatus('CONFIRMED');
@@ -63,7 +63,7 @@ export const RegisterPassengerModal: React.FC<RegisterPassengerModalProps> = ({
     try {
       setIsSubmitting(true);
       isSubmittingRef.current = true;
-      const effectiveRfid = rfidTag.trim() || generateRandomRfidTag();
+      const effectiveRfid = rfidTag.trim();
       await onSuccess({
         tourId,
         fullName: fullName.trim(),
@@ -71,7 +71,7 @@ export const RegisterPassengerModal: React.FC<RegisterPassengerModalProps> = ({
         phoneNumber: phoneNumber.trim() || undefined,
         cabinNumber: cabinNumber.trim(),
         rfidTag: effectiveRfid,
-        qrCode: `QR-${effectiveRfid}`,
+        qrCode: effectiveRfid ? `QR-${effectiveRfid}` : undefined,
         tourPackage: tourPackage.trim(),
         bleZone: bleZone.trim(),
         registrationStatus,
@@ -196,6 +196,9 @@ export const RegisterPassengerModal: React.FC<RegisterPassengerModalProps> = ({
               />
               <p className="text-[10px] text-[#687787] mt-1">
                 Mặc định hệ thống tự sinh ngẫu nhiên.
+              </p>
+              <p className="text-[10px] font-medium text-amber-700 mt-0.5">
+                (Demo)
               </p>
             </div>
           </div>

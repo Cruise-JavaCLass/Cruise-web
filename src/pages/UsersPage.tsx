@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   UserCheck,
   UserX,
+  Trash2,
   Filter,
   Anchor,
   Radio,
@@ -24,6 +25,7 @@ import {
   createUser,
   updateUser,
   setUserActive,
+  deleteUser,
   getRoleLabel,
   getRoleRank,
   extractApiError,
@@ -65,6 +67,9 @@ export function UsersPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [statusTarget, setStatusTarget] = useState<User | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
 
@@ -122,6 +127,22 @@ export function UsersPage() {
         ? `Đã kích hoạt tài khoản ${updated.username}.`
         : `Đã vô hiệu hóa tài khoản ${updated.username}.`
     );
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteUser(deleteTarget.username);
+      setUsers((prev) => prev.filter((u) => u.id !== deleteTarget.id));
+      showNotification(`Đã xóa tài khoản ${deleteTarget.username}.`);
+      setDeleteTarget(null);
+    } catch (err) {
+      setDeleteError(extractApiError(err, 'Không thể xóa tài khoản.'));
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   // KPI tính trên thuyền viên (không tính hành khách)
@@ -358,22 +379,37 @@ export function UsersPage() {
                           >
                             <Edit2 className="w-3.5 h-3.5 text-[#C5A572]" /> Sửa
                           </button>
-                          <button
-                            onClick={() => setStatusTarget(user)}
-                            aria-label={`${user.active ? 'Vô hiệu hóa' : 'Kích hoạt'} ${user.fullName}`}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
-                              user.active
-                                ? 'text-amber-700 hover:bg-amber-50 border-amber-200'
-                                : 'text-emerald-700 hover:bg-emerald-50 border-emerald-200'
-                            }`}
-                          >
-                            {user.active ? (
-                              <UserX className="w-3.5 h-3.5" />
-                            ) : (
-                              <UserCheck className="w-3.5 h-3.5" />
-                            )}
-                            {user.active ? 'Tắt' : 'Bật'}
-                          </button>
+                          {user.username !== 'admin' && user.role !== 'SYSTEM_ADMIN' && (
+                            <>
+                              <button
+                                onClick={() => setStatusTarget(user)}
+                                aria-label={`${user.active ? 'Vô hiệu hóa' : 'Kích hoạt'} ${user.fullName}`}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                                  user.active
+                                    ? 'text-amber-700 hover:bg-amber-50 border-amber-200'
+                                    : 'text-emerald-700 hover:bg-emerald-50 border-emerald-200'
+                                }`}
+                              >
+                                {user.active ? (
+                                  <UserX className="w-3.5 h-3.5" />
+                                ) : (
+                                  <UserCheck className="w-3.5 h-3.5" />
+                                )}
+                                {user.active ? 'Tắt' : 'Bật'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDeleteError(null);
+                                  setDeleteTarget(user);
+                                }}
+                                aria-label={`Xóa ${user.fullName}`}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50 border border-rose-200 transition cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" /> Xóa
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -404,6 +440,42 @@ export function UsersPage() {
         onClose={() => setStatusTarget(null)}
         onConfirm={handleStatusConfirm}
       />
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl border border-[#E5E0D7] shadow-xl max-w-md w-full p-6">
+            <h3 className="text-lg font-serif font-bold text-[#102A43]">Xác nhận xóa tài khoản</h3>
+            <p className="mt-2 text-sm text-[#5A6578]">
+              Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản{' '}
+              <span className="font-semibold text-[#102A43]">{deleteTarget.fullName}</span> (
+              <span className="font-mono">{deleteTarget.username}</span>)? Hành động này không thể hoàn tác.
+            </p>
+            {deleteError && (
+              <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                {deleteError}
+              </div>
+            )}
+            <div className="mt-6 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={isDeleting}
+                className="px-4 py-2 rounded-xl text-xs font-medium text-[#5A6578] hover:bg-[#F7F4ED] border border-[#E5E0D7] transition cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteConfirm}
+                disabled={isDeleting}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 transition cursor-pointer"
+              >
+                {isDeleting ? 'Đang xóa...' : 'Xóa vĩnh viễn'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

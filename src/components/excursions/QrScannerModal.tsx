@@ -92,6 +92,9 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
           <p className="text-xs text-[#F7F4ED]/80 mt-4">
             Đang tìm mã QR vé tour hoặc thẻ RFID qua camera...
           </p>
+          <p className="text-[11px] font-medium text-amber-300 mt-1">
+            Thẻ RFID: (Demo)
+          </p>
         </div>
 
         {/* Input fallback */}
@@ -129,6 +132,9 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
               className="w-full px-4 py-2.5 text-xs bg-white border border-[#E5E0D7] rounded-xl text-[#102A43] placeholder-[#252B32]/40 focus:bg-white focus:outline-none focus:border-[#397C80] focus:ring-1 focus:ring-[#397C80]"
               autoFocus
             />
+            {codeType === 'RFID' && (
+              <p className="text-[11px] font-medium text-amber-700 mt-1">(Demo)</p>
+            )}
           </div>
 
           {errorMsg && (

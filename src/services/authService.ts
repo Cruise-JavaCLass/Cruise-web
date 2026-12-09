@@ -30,48 +30,7 @@ export interface LoginResult {
 }
 
 // Pre-configured authorized crew credentials for offline / development / demo mode
-const DEMO_STAFF_ACCOUNTS: Record<string, { pass: string; user: AuthUser }> = {
-  admin: {
-    pass: 'admin123',
-    user: {
-      id: 1,
-      username: 'admin',
-      fullName: 'Huy Trần Gia',
-      role: 'SYSTEM_ADMIN',
-      email: 'admin@grandpearlvoyager.com',
-    },
-  },
-  'ops.manager': {
-    pass: 'admin123',
-    user: {
-      id: 18,
-      username: 'ops.manager',
-      fullName: 'Nguyễn Văn Điều Hành',
-      role: 'OPERATIONS_MANAGER',
-      email: 'ops.manager@grandpearlvoyager.com',
-    },
-  },
-  coordinator: {
-    pass: 'admin123',
-    user: {
-      id: 19,
-      username: 'coordinator',
-      fullName: 'Lê Hàng Hải',
-      role: 'ITINERARY_COORDINATOR',
-      email: 'coordinator@grandpearlvoyager.com',
-    },
-  },
-  'tour.director': {
-    pass: 'admin123',
-    user: {
-      id: 4,
-      username: 'tour.director',
-      fullName: 'Trần Diệu Hành',
-      role: 'SHORE_EXCURSION_MANAGER',
-      email: 'tour@grandpearlvoyager.com',
-    },
-  },
-};
+const DEMO_STAFF_ACCOUNTS: Record<string, { pass: string; user: AuthUser }> = {};
 
 export const authService = {
   /**

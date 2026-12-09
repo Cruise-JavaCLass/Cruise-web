@@ -93,6 +93,9 @@ export const RfidInventoryDashboard: React.FC<RfidInventoryDashboardProps> = ({
               RFID & NFC Card Pool Inventory Management
             </h2>
           </div>
+          <p className="text-xs font-semibold text-amber-400 mt-0.5">
+            (Demo)
+          </p>
           <p className="text-xs text-slate-400 mt-1">
             Track blank card stock, terminal pairing lifecycles, and broadcast instant POS blacklists
           </p>

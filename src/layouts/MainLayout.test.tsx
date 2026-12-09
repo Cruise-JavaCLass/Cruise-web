@@ -34,13 +34,12 @@ describe('MainLayout (Layout & Async State Tests)', () => {
     await waitFor(() => {
       expect(screen.getByText('CRUISE MANAGER')).toBeInTheDocument();
       expect(screen.getByText('Grand Pearl Voyager')).toBeInTheDocument();
+      expect(screen.getByText('Tổng quan & Hệ thống')).toBeInTheDocument();
+      expect(screen.getByText('Hải trình & Đón khách')).toBeInTheDocument();
+      expect(screen.getByText('Hoạt động & Tour Bờ')).toBeInTheDocument();
+      expect(screen.getByText('POS & Tài chính')).toBeInTheDocument();
       expect(screen.getByText('Dashboard Tổng quan')).toBeInTheDocument();
       expect(screen.getByText('Quản lý Đội tàu')).toBeInTheDocument();
-      expect(screen.getByText('Hải trình & Cảng dừng')).toBeInTheDocument();
-      expect(screen.getByText('Tour Trên Bờ (Excursion)')).toBeInTheDocument();
-      expect(screen.getByText('Hoạt động & Excursion')).toBeInTheDocument();
-      expect(screen.getByText('POS & Chi tiêu Onboard')).toBeInTheDocument();
-      expect(screen.getByText('Hành khách & Check-in')).toBeInTheDocument();
     });
   });
 

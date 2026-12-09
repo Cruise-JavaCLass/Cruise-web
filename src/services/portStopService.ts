@@ -37,77 +37,9 @@ export interface StopFormData {
   description?: string;
 }
 
-export const INITIAL_PORTS: Port[] = [
-  {
-    id: 1,
-    name: 'Cảng Quốc Tế Tuần Châu',
-    code: 'VN-TCH',
-    country: 'Việt Nam',
-    city: 'Hạ Long',
-    timezone: 'Asia/Ho_Chi_Minh',
-    active: true,
-  },
-  {
-    id: 2,
-    name: 'Cảng Hành Khách Nha Trang',
-    code: 'VN-NHA',
-    country: 'Việt Nam',
-    city: 'Nha Trang',
-    timezone: 'Asia/Ho_Chi_Minh',
-    active: true,
-  },
-  {
-    id: 3,
-    name: 'Cảng An Thới',
-    code: 'VN-ATH',
-    country: 'Việt Nam',
-    city: 'Phú Quốc',
-    timezone: 'Asia/Ho_Chi_Minh',
-    active: true,
-  },
-  {
-    id: 4,
-    name: 'Cảng Tiên Sa',
-    code: 'VN-TSA',
-    country: 'Việt Nam',
-    city: 'Đà Nẵng',
-    timezone: 'Asia/Ho_Chi_Minh',
-    active: true,
-  },
-];
+export const INITIAL_PORTS: Port[] = [];
 
-export const INITIAL_STOPS: Record<number, CruiseStop[]> = {
-  1: [
-    {
-      id: 101,
-      tourId: 1,
-      portId: 1,
-      portName: 'Cảng Quốc Tế Tuần Châu',
-      portCode: 'VN-TCH',
-      portCity: 'Hạ Long',
-      stopOrder: 1,
-      arrivalTime: '2026-10-15T08:00',
-      departureTime: '2026-10-15T12:00',
-      allAboardTime: '2026-10-15T11:30',
-      description: 'Đón khách tại bến Tuần Châu và làm thủ tục lên tàu',
-      active: true,
-    },
-    {
-      id: 102,
-      tourId: 1,
-      portId: 4,
-      portName: 'Cảng Tiên Sa',
-      portCode: 'VN-TSA',
-      portCity: 'Đà Nẵng',
-      stopOrder: 2,
-      arrivalTime: '2026-10-16T14:00',
-      departureTime: '2026-10-17T18:00',
-      allAboardTime: '2026-10-17T17:30',
-      description: 'Khám phá bán đảo Sơn Trà và phố cổ Hội An',
-      active: true,
-    },
-  ],
-};
+export const INITIAL_STOPS: Record<number, CruiseStop[]> = {};
 
 let localPorts = [...INITIAL_PORTS];
 let localStops: Record<number, CruiseStop[]> = { ...INITIAL_STOPS };

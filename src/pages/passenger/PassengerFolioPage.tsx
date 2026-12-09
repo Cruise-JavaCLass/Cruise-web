@@ -135,6 +135,9 @@ export const PassengerFolioPage: React.FC = () => {
               </span>
               <span className="text-xs text-[#252B32]/60">• SỔ CÁI TRỰC TUYẾN // SECURE NFC</span>
             </div>
+            <p className="text-[11px] font-medium text-amber-700 mt-0.5">
+              NFC / RFID: (Demo)
+            </p>
             <h1 className="text-2xl font-display font-bold text-[#102A43] uppercase tracking-wide">
               Chi Phí Phòng & Sao Kê Trực Tuyến
             </h1>

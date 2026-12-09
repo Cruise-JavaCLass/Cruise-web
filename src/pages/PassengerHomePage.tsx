@@ -116,6 +116,9 @@ export const PassengerHomePage: React.FC = () => {
             <p className="text-xs text-[#252B32]/70 mt-1">
               Cập nhật thẻ lên tàu RFID, lịch trình cá nhân, tour bờ và các thông báo hải trình thời gian thực.
             </p>
+            <p className="text-[11px] font-medium text-amber-700 mt-0.5">
+              Thẻ RFID: (Demo)
+            </p>
           </div>
         </div>
 
@@ -218,6 +221,7 @@ export const PassengerHomePage: React.FC = () => {
                     <span className="text-[11px] text-[#252B32]/70">
                       {bookingSummary.bleZone || 'Zone A - Sky Lounge'}
                     </span>
+                    <p className="text-[10px] font-medium text-amber-700 mt-0.5">(Demo)</p>
                   </div>
                   <div className="p-3 bg-[#F7F4ED] border border-[#E5E0D7] rounded-2xl col-span-2 sm:col-span-1">
                     <span className="text-[10px] text-[#252B32]/60 uppercase font-medium">Gói Tour</span>

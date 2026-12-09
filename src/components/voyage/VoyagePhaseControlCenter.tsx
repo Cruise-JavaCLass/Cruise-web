@@ -41,7 +41,7 @@ export const VoyagePhaseControlCenter: React.FC = () => {
 
   // Create Voyage State modal
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [newVoyageNumber, setNewVoyageNumber] = useState('VOY-2026-MED-06');
+  const [newVoyageNumber, setNewVoyageNumber] = useState('VOY-2026-MED-08');
   const [newShipId, setNewShipId] = useState('SHIP-CELEBRATION');
   const [newItineraryName, setNewItineraryName] = useState('Greek Isles 7-Night Cruise');
 
@@ -150,10 +150,10 @@ export const VoyagePhaseControlCenter: React.FC = () => {
                 Bridge &amp; Maritime Operations
               </p>
               <h2 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#102A43]">
-                Voyage Global Lifecycle State Machine &amp; Bridge Control
+                Điều hành Vòng đời Hải trình &amp; Cầu tàu
               </h2>
               <p className="text-xs text-[#687787] mt-0.5">
-                Control global voyage operational status and coordinate port timezones &amp; shipboard policies
+                Quản lý trạng thái vận hành toàn tàu, điều phối múi giờ cảng biển và chính sách hải trình
               </p>
             </div>
           </div>
@@ -492,7 +492,7 @@ export const VoyagePhaseControlCenter: React.FC = () => {
                   disabled={loading}
                   className="px-4 py-2 bg-[#102A43] hover:bg-[#1B3A5A] text-white font-semibold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
                 >
-                  Create Voyage State
+                  Tạo Trạng thái Hải trình
                 </button>
               </div>
             </form>

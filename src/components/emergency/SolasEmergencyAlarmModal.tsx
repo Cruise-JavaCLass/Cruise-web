@@ -139,6 +139,9 @@ export const SolasEmergencyAlarmModal: React.FC<SolasEmergencyAlarmModalProps> =
               <span className="text-sm font-bold text-emerald-700 mt-1 block">
                 Áo phao cứu sinh (Trong tủ cabin) + Thẻ tàu RFID
               </span>
+              <span className="text-[11px] font-medium text-amber-700 mt-0.5 block">
+                Thẻ tàu RFID: (Demo)
+              </span>
             </div>
 
             <ol className="list-decimal list-inside text-xs text-[#252B32] space-y-1.5 pt-1 leading-relaxed">

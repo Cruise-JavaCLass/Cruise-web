@@ -239,7 +239,10 @@ export const LoginPage: React.FC = () => {
         }
 
         const target =
-          redirectUrl && redirectUrl !== '/login' && redirectUrl !== '/'
+          redirectUrl &&
+          redirectUrl !== '/login' &&
+          redirectUrl !== '/' &&
+          !redirectUrl.startsWith('/admin')
             ? redirectUrl
             : '/passenger-home';
         navigate(target, { replace: true });
@@ -254,6 +257,49 @@ export const LoginPage: React.FC = () => {
       setPassengerErrorMessage(msg);
     } finally {
       setIsPassengerLoading(false);
+    }
+  };
+
+  const [isScanningRfid, setIsScanningRfid] = useState(false);
+
+  const handleRfidScan = async () => {
+    if (!('NDEFReader' in window)) {
+      setPassengerErrorMessage('Trình duyệt không hỗ trợ Web NFC (chỉ hỗ trợ Chrome trên Android qua localhost hoặc HTTPS).');
+      return;
+    }
+    try {
+      setPassengerErrorMessage(null);
+      setIsScanningRfid(true);
+      const NDEFReaderCtor = (window as unknown as { NDEFReader: new () => { scan: () => Promise<void>; onreading: ((e: { serialNumber?: string }) => void) | null; onreadingerror: (() => void) | null } }).NDEFReader;
+      const ndef = new NDEFReaderCtor();
+      await ndef.scan();
+      ndef.onreading = async (event) => {
+        setIsScanningRfid(false);
+        const uid = (event.serialNumber || '').replace(/:/g, '').toUpperCase();
+        if (!uid) {
+          setPassengerErrorMessage('Không đọc được mã UID từ thẻ NFC.');
+          return;
+        }
+        try {
+          const resp = await fetch(`/api/activities/passengers/embarkation/lookup?keyword=${encodeURIComponent(uid)}`);
+          const json = await resp.json();
+          const pax = json?.data;
+          if (pax?.cabinNumber && pax?.fullName) {
+            handleQuickPassengerSelect(pax.cabinNumber, pax.fullName);
+          } else {
+            setPassengerErrorMessage(`Không tìm thấy hành khách cho thẻ ${uid}`);
+          }
+        } catch {
+          setPassengerErrorMessage(`Lỗi tra cứu thẻ ${uid}`);
+        }
+      };
+      ndef.onreadingerror = () => {
+        setIsScanningRfid(false);
+        setPassengerErrorMessage('Lỗi đọc thẻ NFC, vui lòng chạm lại.');
+      };
+    } catch (err) {
+      setIsScanningRfid(false);
+      setPassengerErrorMessage(err instanceof Error ? err.message : 'Không thể bật đầu đọc NFC.');
     }
   };
 
@@ -542,6 +588,23 @@ export const LoginPage: React.FC = () => {
                 <CreditCard className="w-4 h-4 text-[#C5A572]" />
                 <span>{isPassengerLoading ? 'Đang xác thực...' : 'Mở Khóa Ví Chi Tiêu & Dịch Vụ'}</span>
               </button>
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleQuickPassengerSelect('402', 'Nguyễn Văn Minh')}
+                  className="py-2 px-3 rounded-xl border border-[#E5E0D7] bg-[#F7F4ED] hover:bg-white hover:border-[#C5A572] text-[#102A43] text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <span>📷 Quét mã QR</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRfidScan}
+                  className="py-2 px-3 rounded-xl border border-[#E5E0D7] bg-[#F7F4ED] hover:bg-white hover:border-[#C5A572] text-[#102A43] text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <span>{isScanningRfid ? '📡 Chạm thẻ NFC...' : '💳 Quẹt thẻ RFID'}</span>
+                </button>
+              </div>
             </form>
 
             {/* Quick Guest Selector Drawer */}

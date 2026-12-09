@@ -91,6 +91,7 @@ export const LostCardQuarantineDrawer: React.FC<LostCardQuarantineDrawerProps> =
               <X className="w-5 h-5" />
             </button>
           </div>
+          <p className="text-xs font-semibold text-amber-400">(Demo)</p>
 
           {error && (
             <div className="p-3.5 bg-red-950/80 border border-red-500 rounded-xl text-red-200 text-xs">

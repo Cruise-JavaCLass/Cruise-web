@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Compass,
   Ship,
@@ -17,6 +17,8 @@ import {
   Receipt,
   LogOut,
   Search,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import { checkBackendHealth, getBackendInfo } from '../services/api';
 import type { SystemHealth, SystemInfo } from '../services/api';
@@ -27,6 +29,7 @@ import { SpotlightCard } from '../components/ui/SpotlightCard';
 
 export function MainLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [backendHealth, setBackendHealth] = useState<SystemHealth | null>(null);
   const [backendInfo, setBackendInfo] = useState<SystemInfo | null>(null);
   const [isCheckingBackend, setIsCheckingBackend] = useState<boolean>(false);
@@ -69,30 +72,95 @@ export function MainLayout() {
     navigate('/login', { replace: true });
   };
 
-  const allNavItems: {
-    to: string;
-    label: string;
-    icon: typeof Compass;
-    code: string;
+  const navGroups: {
+    id: string;
+    title: string;
+    items: {
+      to: string;
+      label: string;
+      icon: typeof Compass;
+      code: string;
+    }[];
   }[] = [
-    { to: '/', label: 'Dashboard Tổng quan', icon: Compass, code: '01' },
-    { to: '/ships', label: 'Quản lý Đội tàu', icon: Ship, code: '02' },
-    { to: '/admin/cruise-area-policies', label: 'Khu vực & Chính sách', icon: Ship, code: '03' },
-    { to: '/itinerary', label: 'Hải trình & Cảng dừng', icon: MapPin, code: '04' },
-    { to: '/voyage', label: 'Vận hành Hải trình (Lifecycle)', icon: Compass, code: '05' },
-    { to: '/excursions', label: 'Tour Trên Bờ (Excursion)', icon: Navigation, code: '06' },
-    { to: '/excursion-attendance', label: 'Điểm Danh Tour Bờ', icon: Users, code: '07' },
-    { to: '/activities', label: 'Hoạt động & Excursion', icon: Activity, code: '08' },
-    { to: '/pos', label: 'POS & Chi tiêu Onboard', icon: CreditCard, code: '09' },
-    { to: '/passengers', label: 'Hành khách & Check-in', icon: Users, code: '10' },
-    { to: '/embarkation', label: 'Cảng Đón Khách (Terminal)', icon: Ship, code: '11' },
-    { to: '/billing/settlement', label: 'Tất toán & Hoá đơn', icon: Receipt, code: '12' },
-    { to: '/reports/operational', label: 'Báo Cáo Doanh Thu (Audit)', icon: Receipt, code: '13' },
-    { to: '/users', label: 'Quản lý Người dùng', icon: Users, code: '14' },
+    {
+      id: 'overview',
+      title: 'Tổng quan & Hệ thống',
+      items: [
+        { to: '/', label: 'Dashboard Tổng quan', icon: Compass, code: '01' },
+        { to: '/ships', label: 'Quản lý Đội tàu', icon: Ship, code: '02' },
+        { to: '/admin/cruise-area-policies', label: 'Khu vực & Chính sách', icon: Ship, code: '03' },
+        { to: '/users', label: 'Quản lý Người dùng', icon: Users, code: '14' },
+      ],
+    },
+    {
+      id: 'itinerary',
+      title: 'Hải trình & Đón khách',
+      items: [
+        { to: '/itinerary', label: 'Hải trình & Cảng dừng', icon: MapPin, code: '04' },
+        { to: '/voyage', label: 'Vận hành Hải trình (Lifecycle)', icon: Compass, code: '05' },
+        { to: '/passengers', label: 'Hành khách & Check-in', icon: Users, code: '10' },
+        { to: '/embarkation', label: 'Cảng Đón Khách (Terminal)', icon: Ship, code: '11' },
+      ],
+    },
+    {
+      id: 'activities',
+      title: 'Hoạt động & Tour Bờ',
+      items: [
+        { to: '/excursions', label: 'Tour Trên Bờ (Excursion)', icon: Navigation, code: '06' },
+        { to: '/excursion-attendance', label: 'Điểm Danh Tour Bờ', icon: Users, code: '07' },
+        { to: '/activities', label: 'Hoạt động & Excursion', icon: Activity, code: '08' },
+      ],
+    },
+    {
+      id: 'finance',
+      title: 'POS & Tài chính',
+      items: [
+        { to: '/pos', label: 'POS & Chi tiêu Onboard', icon: CreditCard, code: '09' },
+        { to: '/billing/settlement', label: 'Tất toán & Hoá đơn', icon: Receipt, code: '12' },
+        { to: '/reports/operational', label: 'Báo Cáo Doanh Thu (Audit)', icon: Receipt, code: '13' },
+      ],
+    },
   ];
 
   const sessionRole = authService.getCurrentUser()?.role;
-  const navItems = allNavItems.filter(item => canAccessPath(sessionRole, item.to));
+  const visibleGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => canAccessPath(sessionRole, item.to)),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const totalVisibleItems = visibleGroups.reduce((sum, g) => sum + g.items.length, 0);
+
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    if (visibleGroups.length <= 2) {
+      return Object.fromEntries(visibleGroups.map((g) => [g.id, true]));
+    }
+    const activeGroup = navGroups.find((g) =>
+      g.items.some((item) =>
+        item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to)
+      )
+    );
+    return {
+      overview: true,
+      ...(activeGroup ? { [activeGroup.id]: true } : {}),
+    };
+  });
+
+  useEffect(() => {
+    const activeGroup = navGroups.find((g) =>
+      g.items.some((item) =>
+        item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to)
+      )
+    );
+    if (activeGroup) {
+      setOpenGroups((prev) => (prev[activeGroup.id] ? prev : { ...prev, [activeGroup.id]: true }));
+    }
+  }, [location.pathname]);
+
+  const toggleGroup = (id: string) => {
+    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <div
@@ -139,41 +207,64 @@ export function MainLayout() {
           {/* Navigation Section Title */}
           <div className="flex items-center justify-between text-[10px] font-mono font-semibold uppercase tracking-wider text-[#627D98] px-1 mb-2">
             <span>Admin Operations</span>
-            <span>[12]</span>
+            <span>[{String(totalVisibleItems).padStart(2, '0')}]</span>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
+          {/* Navigation Links (Grouped Accordion) */}
+          <nav className="space-y-2">
+            {visibleGroups.map((group) => {
+              const isOpen = !!openGroups[group.id];
               return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg transition-all ${
-                      isActive
-                        ? 'bg-[#F7F4ED] text-[#102A43] font-semibold border-l-4 border-[#C5A572] shadow-xs'
-                        : 'text-[#627D98] hover:text-[#102A43] hover:bg-[#F7F4ED]/60 border-l-4 border-transparent'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <div className="flex items-center gap-2.5 truncate">
-                        <Icon
-                          className={`w-4 h-4 shrink-0 transition-colors ${
-                            isActive ? 'text-[#C5A572]' : 'text-[#397C80]'
-                          }`}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </div>
-                      <span className="text-[9px] font-mono text-[#627D98]/70 shrink-0 ml-1">
-                        {item.code}
-                      </span>
-                    </>
+                <div key={group.id} className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.id)}
+                    className="w-full flex items-center justify-between px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#627D98] hover:text-[#102A43] rounded-md hover:bg-[#F7F4ED]/60 transition-colors cursor-pointer"
+                  >
+                    <span className="truncate">{group.title}</span>
+                    {isOpen ? (
+                      <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                    ) : (
+                      <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <div className="space-y-1 pl-1">
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <NavLink
+                            key={item.to}
+                            to={item.to}
+                            className={({ isActive }) =>
+                              `w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg transition-all ${
+                                isActive
+                                  ? 'bg-[#F7F4ED] text-[#102A43] font-semibold border-l-4 border-[#C5A572] shadow-xs'
+                                  : 'text-[#627D98] hover:text-[#102A43] hover:bg-[#F7F4ED]/60 border-l-4 border-transparent'
+                              }`
+                            }
+                          >
+                            {({ isActive }) => (
+                              <>
+                                <div className="flex items-center gap-2.5 truncate">
+                                  <Icon
+                                    className={`w-4 h-4 shrink-0 transition-colors ${
+                                      isActive ? 'text-[#C5A572]' : 'text-[#397C80]'
+                                    }`}
+                                  />
+                                  <span className="truncate">{item.label}</span>
+                                </div>
+                                <span className="text-[9px] font-mono text-[#627D98]/70 shrink-0 ml-1">
+                                  {item.code}
+                                </span>
+                              </>
+                            )}
+                          </NavLink>
+                        );
+                      })}
+                    </div>
                   )}
-                </NavLink>
+                </div>
               );
             })}
           </nav>

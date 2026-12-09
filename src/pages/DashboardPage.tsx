@@ -134,7 +134,7 @@ export function DashboardPage() {
               </div>
               <div className="p-3.5 bg-[#F7F4ED]/60 rounded-xl border border-[#E5E0D7]">
                 <span className="text-3xl font-serif font-bold text-[#102A43] block tabular-nums">
-                  {hasKpis ? (embarkationRate > 0 ? `${embarkationRate.toFixed(1)}%` : '0%') : '--'}
+                  {hasKpis && embarkationRate > 0 ? `${embarkationRate.toFixed(1)}%` : '0%'}
                 </span>
                 <span className="text-[10px] font-mono uppercase font-medium text-[#5A6578] block mt-0.5">
                   embarkation rate
@@ -142,7 +142,7 @@ export function DashboardPage() {
               </div>
               <div className="p-3.5 bg-[#F7F4ED]/60 rounded-xl border border-[#E5E0D7]">
                 <span className="text-3xl font-serif font-bold text-[#397C80] block tabular-nums">
-                  --
+                  0ms
                 </span>
                 <span className="text-[10px] font-mono uppercase font-medium text-[#5A6578] block mt-0.5">
                   pos sync latency
@@ -242,7 +242,7 @@ export function DashboardPage() {
                 </div>
               </div>
               <p className="text-3xl font-serif font-bold text-[#102A43] tabular-nums">
-                -- <span className="text-xs font-mono text-[#5A6578] font-normal">USD</span>
+                0 <span className="text-xs font-mono text-[#5A6578] font-normal">USD</span>
               </p>
               <div className="mt-3 text-[10px] font-mono font-medium text-emerald-700">
                 Cashless Onboard Accounts
@@ -267,7 +267,7 @@ export function DashboardPage() {
                   <ShieldCheck className="w-4 h-4" />
                 </div>
               </div>
-              <p className="text-3xl font-serif font-bold text-emerald-700">--</p>
+              <p className="text-3xl font-serif font-bold text-emerald-700">0</p>
               <div className="mt-3 text-[10px] font-mono font-medium text-[#5A6578]">
                 Đang đồng bộ cổng an ninh
               </div>
@@ -367,7 +367,10 @@ export function DashboardPage() {
               <div className="space-y-2 text-xs font-mono">
                 <div className="flex items-center justify-between p-2.5 rounded-lg border border-[#E5E0D7] bg-white">
                   <span className="text-[#5A6578]">Xác thực:</span>
-                  <span className="font-semibold text-[#397C80]">QR Code / RFID Wristband</span>
+                  <div className="text-right">
+                    <span className="font-semibold text-[#397C80]">QR Code / RFID Wristband</span>
+                    <p className="text-[10px] font-medium text-amber-700">RFID: (Demo)</p>
+                  </div>
                 </div>
                 <div className="flex items-center justify-between p-2.5 rounded-lg border border-[#E5E0D7] bg-white">
                   <span className="text-[#5A6578]">Mô hình tài khoản:</span>

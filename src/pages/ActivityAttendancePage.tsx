@@ -376,6 +376,9 @@ export const ActivityAttendancePage: React.FC = () => {
             <p className="text-xs text-[#252B32]/70 mt-0.5">
               Hỗ trợ máy quét mã vạch/QR siêu tốc, chạm thẻ RFID NFC hoặc nhập số Cabin
             </p>
+            <p className="text-xs font-medium text-amber-700 mt-0.5">
+              Thẻ RFID: (Demo)
+            </p>
           </div>
 
           <div className="flex items-center space-x-2">
@@ -452,6 +455,9 @@ export const ActivityAttendancePage: React.FC = () => {
               }
               className="w-full px-4 py-2.5 bg-white border border-[#E5E0D7] rounded-xl text-sm text-[#252B32] placeholder-[#252B32]/40 focus:outline-none focus:ring-2 focus:ring-[#102A43]/20 focus:border-[#102A43] font-mono"
             />
+            {quickInputType === 'RFID' && (
+              <p className="text-[11px] font-medium text-amber-700 mt-1">(Demo)</p>
+            )}
           </div>
 
           <button

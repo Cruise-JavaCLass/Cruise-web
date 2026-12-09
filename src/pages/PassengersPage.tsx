@@ -203,6 +203,9 @@ export function PassengersPage() {
           <p className="text-xs text-[#687787] mt-1">
             Gán thẻ QR / RFID • Phân loại gói tour • Quản lý trạng thái đăng ký • Xuất file CSV báo cáo cảng
           </p>
+          <p className="text-[11px] font-medium text-amber-700 mt-0.5">
+            Thẻ RFID: (Demo)
+          </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">

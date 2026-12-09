@@ -94,6 +94,7 @@ export const BulkBatchScannerModal: React.FC<BulkBatchScannerModalProps> = ({
 
         {/* Content */}
         <div className="p-6 space-y-4 text-xs min-h-0 overflow-y-auto">
+          <p className="text-xs font-semibold text-amber-400">(Demo)</p>
           {error && (
             <div className="p-3 bg-red-950/80 border border-red-500 rounded-xl text-red-200">
               {error}

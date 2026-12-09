@@ -312,14 +312,17 @@ export const ActivityPassModal: React.FC<ActivityPassModalProps> = ({
                 </div>
 
                 {pass.rfidTag && (
-                  <div className="flex items-center justify-between pt-2 border-t border-[#E5E0D7] text-xs text-[#5A6B7C]">
-                    <span className="flex items-center space-x-1">
-                      <Radio className="w-3.5 h-3.5 text-[#397C80]" />
-                      <span>Thẻ RFID:</span>
-                    </span>
-                    <span className="font-mono bg-white border border-[#E5E0D7] px-1.5 py-0.5 rounded text-[11px] text-[#102A43] font-semibold">
-                      {pass.rfidTag}
-                    </span>
+                  <div className="pt-2 border-t border-[#E5E0D7] space-y-0.5">
+                    <div className="flex items-center justify-between text-xs text-[#5A6B7C]">
+                      <span className="flex items-center space-x-1">
+                        <Radio className="w-3.5 h-3.5 text-[#397C80]" />
+                        <span>Thẻ RFID:</span>
+                      </span>
+                      <span className="font-mono bg-white border border-[#E5E0D7] px-1.5 py-0.5 rounded text-[11px] text-[#102A43] font-semibold">
+                        {pass.rfidTag}
+                      </span>
+                    </div>
+                    <p className="text-[10px] font-medium text-amber-700">(Demo)</p>
                   </div>
                 )}
               </div>
