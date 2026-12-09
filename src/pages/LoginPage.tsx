@@ -273,25 +273,27 @@ export const LoginPage: React.FC = () => {
       const NDEFReaderCtor = (window as unknown as { NDEFReader: new () => { scan: () => Promise<void>; onreading: ((e: { serialNumber?: string }) => void) | null; onreadingerror: (() => void) | null } }).NDEFReader;
       const ndef = new NDEFReaderCtor();
       await ndef.scan();
-      ndef.onreading = async (event) => {
+      ndef.onreading = (event) => {
         setIsScanningRfid(false);
         const uid = (event.serialNumber || '').replace(/:/g, '').toUpperCase();
         if (!uid) {
           setPassengerErrorMessage('Không đọc được mã UID từ thẻ NFC.');
           return;
         }
-        try {
-          const resp = await fetch(`/api/activities/passengers/embarkation/lookup?keyword=${encodeURIComponent(uid)}`);
-          const json = await resp.json();
-          const pax = json?.data;
-          if (pax?.cabinNumber && pax?.fullName) {
-            handleQuickPassengerSelect(pax.cabinNumber, pax.fullName);
-          } else {
-            setPassengerErrorMessage(`Không tìm thấy hành khách cho thẻ ${uid}`);
+        void (async () => {
+          try {
+            const resp = await fetch(`/api/activities/passengers/embarkation/lookup?keyword=${encodeURIComponent(uid)}`);
+            const json = await resp.json();
+            const pax = json?.data;
+            if (pax?.cabinNumber && pax?.fullName) {
+              handleQuickPassengerSelect(pax.cabinNumber, pax.fullName);
+            } else {
+              setPassengerErrorMessage(`Không tìm thấy hành khách cho thẻ ${uid}`);
+            }
+          } catch {
+            setPassengerErrorMessage(`Lỗi tra cứu thẻ ${uid}`);
           }
-        } catch {
-          setPassengerErrorMessage(`Lỗi tra cứu thẻ ${uid}`);
-        }
+        })();
       };
       ndef.onreadingerror = () => {
         setIsScanningRfid(false);
